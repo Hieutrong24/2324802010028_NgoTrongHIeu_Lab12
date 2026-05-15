@@ -1,0 +1,248 @@
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Service Requests Dashboard";
+    Layout = "_SecureLayout";
+}
+
+<div class="section">
+    <div class="row">
+        <div class="col s12">
+            <h4 class="teal-text text-darken-2">Service Requests Dashboard</h4>
+
+            <p class="grey-text">
+                Role: <strong>@Model.CurrentRole</strong> |
+                User: <strong>@Model.CurrentUserEmail</strong>
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="card-panel green lighten-4 green-text text-darken-4">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="card-panel red lighten-4 red-text text-darken-4">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="row">
+        <div class="col s12 m3">
+            <div class="card teal">
+                <div class="card-content white-text center-align">
+                    <span class="card-title">Total</span>
+                    <h4>@Model.TotalRequests</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col s12 m3">
+            <div class="card blue">
+                <div class="card-content white-text center-align">
+                    <span class="card-title">New</span>
+                    <h4>@Model.NewRequests</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col s12 m3">
+            <div class="card amber darken-2">
+                <div class="card-content white-text center-align">
+                    <span class="card-title">In Progress</span>
+                    <h4>@Model.InProgressRequests</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col s12 m3">
+            <div class="card green">
+                <div class="card-content white-text center-align">
+                    <span class="card-title">Completed</span>
+                    <h4>@Model.CompletedRequests</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card z-depth-2">
+        <div class="card-content">
+            <div class="row" style="margin-bottom: 0;">
+                <div class="col s12 m8">
+                    <span class="card-title">Service Request List</span>
+                </div>
+
+                <div class="col s12 m4 right-align">
+                    <a asp-area="ServiceRequests"
+                           asp-controller="ServiceRequest"
+                           asp-action="ServiceRequest"
+                           class="btn waves-effect waves-light teal">
+                        New Request
+                        <i class="material-icons right">add</i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="asc-service-requests-table-wrap">
+                @await Html.PartialAsync("~/Areas/ServiceRequests/Views/Shared/_ServiceRequestGrid.cshtml", Model.ServiceRequests)
+            </div>
+        </div>
+    </div>
+
+    @if (Model.CanManageAccounts)
+    {
+        <div class="card z-depth-2 asc-dashboard-account-card">
+            <div class="card-content">
+                <div class="row" style="margin-bottom: 0;">
+                    <div class="col s12 m8">
+                        <span class="card-title">Account Permissions</span>
+                    </div>
+
+                    <div class="col s12 m4 right-align">
+                        <a asp-area="Accounts"
+                           asp-controller="Account"
+                           asp-action="ServiceEngineers"
+                           class="btn waves-effect waves-light teal">
+                            Add Engineer
+                            <i class="material-icons right">person_add</i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="asc-table-scroll">
+                    <table id="accountAccessTable" class="striped highlight asc-data-table asc-account-access-table">
+                        <thead>
+                            <tr>
+                                <th>User Name</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Roles</th>
+                                <th>Update</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @if (Model.Accounts.Any())
+                            {
+                                foreach (var account in Model.Accounts)
+                                {
+                                    <tr>
+                                        <td class="asc-username-cell" title="@account.UserName">@account.UserName</td>
+                                        <td class="asc-email-cell" title="@account.Email">@account.Email</td>
+                                        <td>
+                                            <label class="asc-active-toggle">
+                                                <input type="checkbox"
+                                                       value="true"
+                                                       checked="@account.IsActive" />
+                                                <span>Active</span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            <div class="asc-role-options" data-account-id="@account.Id">
+                                                @foreach (var role in Model.AvailableRoles)
+                                                {
+                                                    var roleInputId = $"role_{account.Id}_{role}";
+
+                                                    <label for="@roleInputId">
+                                                        <input id="@roleInputId"
+                                                               type="checkbox"
+                                                               name="SelectedRoles"
+                                                               value="@role"
+                                                               form="accountAccessForm_@account.Id"
+                                                               checked="@account.Roles.Contains(role)" />
+                                                        <span>@role</span>
+                                                    </label>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <button type="submit"
+                                                    form="accountAccessForm_@account.Id"
+                                                    class="btn-small waves-effect waves-light teal">
+                                                Save
+                                            </button>
+
+                                            <form id="accountAccessForm_@account.Id"
+                                                  asp-area="ServiceRequests"
+                                                  asp-controller="Dashboard"
+                                                  asp-action="UpdateAccountAccess"
+                                                  method="post"
+                                                  class="asc-hidden-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="UserId" value="@account.Id" />
+                                                <input type="hidden" name="IsActive" value="false" />
+                                                <input type="checkbox"
+                                                       class="asc-form-active-source"
+                                                       name="IsActive"
+                                                       value="true"
+                                                       checked="@account.IsActive" />
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="center-align grey-text">
+                                        No accounts found.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#serviceRequestsTable').DataTable({
+                autoWidth: false,
+                scrollX: true,
+                order: [],
+                columnDefs: [
+                    { orderable: false, targets: [7] },
+                    { width: '24%', targets: 0 },
+                    { width: '13%', targets: 1 },
+                    { width: '10%', targets: 2 },
+                    { width: '13%', targets: 3 },
+                    { width: '11%', targets: 4 },
+                    { width: '18%', targets: 5 },
+                    { width: '7%', targets: 6 },
+                    { width: '4%', targets: 7 }
+                ]
+            });
+
+            $('#accountAccessTable').DataTable({
+                pageLength: 5,
+                lengthMenu: [[5, 10, 25, -1], [5, 10, 25, 'All']],
+                autoWidth: false,
+                scrollX: true,
+                order: [],
+                columnDefs: [
+                    { orderable: false, searchable: false, targets: [2, 3, 4] },
+                    { width: '20%', targets: 0 },
+                    { width: '26%', targets: 1 },
+                    { width: '12%', targets: 2 },
+                    { width: '32%', targets: 3 },
+                    { width: '10%', targets: 4 }
+                ]
+            });
+
+            $('.asc-active-toggle input[type="checkbox"]').on('change', function () {
+                var row = $(this).closest('tr');
+                row.find('.asc-form-active-source').prop('checked', this.checked);
+            });
+        });
+    </script>
+    <script src="https://unpkg.com/@@microsoft/signalr@8.0.0/dist/browser/signalr.min.js"></script>
+    <script src="~/js/service-request-dashboard.js" asp-append-version="true"></script>
+}

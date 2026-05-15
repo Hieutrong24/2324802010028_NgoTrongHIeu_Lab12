@@ -1,0 +1,90 @@
+@model PromotionsViewModel
+
+@{
+    ViewData["Title"] = "Promotions";
+    Layout = "_SecureLayout";
+}
+
+<div class="section">
+    <div class="row valign-wrapper">
+        <div class="col s12 m7">
+            <h4 class="teal-text text-darken-2">Promotions</h4>
+        </div>
+        <div class="col s12 m5 right-align">
+            <a asp-area="Promotions"
+               asp-controller="Promotion"
+               asp-action="Create"
+               class="btn waves-effect waves-light teal">
+                Add Promotion
+                <i class="material-icons right">add</i>
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="card-panel green lighten-4 green-text text-darken-4">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card z-depth-2">
+        <div class="card-content">
+            <table id="promotionsTable" class="striped highlight responsive-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Code</th>
+                        <th>Discount</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Promotions)
+                    {
+                        var isCurrentlyValid = item.IsActive && item.StartDate <= DateTime.Now && item.EndDate >= DateTime.Now;
+                        <tr>
+                            <td>@item.Title</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.PromotionCode) ? "-" : item.PromotionCode)</td>
+                            <td>@item.DiscountValue @item.DiscountType</td>
+                            <td>@item.StartDate.ToString("dd/MM/yyyy") - @item.EndDate.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (isCurrentlyValid)
+                                {
+                                    <span class="new badge green" data-badge-caption="Active"></span>
+                                }
+                                else if (item.IsActive)
+                                {
+                                    <span class="new badge grey" data-badge-caption="Upcoming/Expired"></span>
+                                }
+                                else
+                                {
+                                    <span class="new badge red" data-badge-caption="Inactive"></span>
+                                }
+                            </td>
+                            <td class="asc-table-actions">
+                                <a asp-area="Promotions"
+                                   asp-controller="Promotion"
+                                   asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn-small waves-effect waves-light blue">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#promotionsTable').DataTable();
+        });
+    </script>
+}

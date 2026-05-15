@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Promotions";
+    Layout = "_SecureLayout";
+}
+
+<div class="section">
+    <h4 class="teal-text text-darken-2">Promotions</h4>
+    <p class="grey-text">Promotions are now available in the Promotions area.</p>
+    <a asp-area="Promotions"
+       asp-controller="Promotion"
+       asp-action="Index"
+       class="btn waves-effect waves-light teal">
+        Open Promotions
+        <i class="material-icons right">local_offer</i>
+    </a>
+</div>

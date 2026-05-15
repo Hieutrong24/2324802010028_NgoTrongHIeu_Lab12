@@ -1,0 +1,17 @@
+# Visual Studio / .NET
+.vs/
+[Bb]in/
+[Oo]bj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local config / secrets
+**/appsettings.Development.json
+**/appsettings.Local.json
+artifacts/
+bin/
+obj/

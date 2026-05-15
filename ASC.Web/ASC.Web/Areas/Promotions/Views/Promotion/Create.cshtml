@@ -1,0 +1,26 @@
+@model PromotionViewModel
+
+@{
+    ViewData["Title"] = "Create Promotion";
+    Layout = "_SecureLayout";
+}
+
+<div class="section">
+    <h4 class="teal-text text-darken-2">Create Promotion</h4>
+
+    <div class="card z-depth-2">
+        <div class="card-content">
+            <partial name="_PromotionForm" model="Model" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            M.FormSelect.init(document.querySelectorAll('select'));
+            M.updateTextFields();
+        });
+    </script>
+}

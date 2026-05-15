@@ -1,0 +1,80 @@
+@model PromotionViewModel
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+
+    <div asp-validation-summary="ModelOnly" class="red-text"></div>
+
+    <div class="row">
+        <div class="input-field col s12 m8">
+            <input asp-for="Title" />
+            <label asp-for="Title"></label>
+            <span asp-validation-for="Title" class="red-text"></span>
+        </div>
+        <div class="input-field col s12 m4">
+            <input asp-for="PromotionCode" />
+            <label asp-for="PromotionCode"></label>
+            <span asp-validation-for="PromotionCode" class="red-text"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="input-field col s12 m6">
+            <select asp-for="DiscountType">
+                <option value="Percent">Percent</option>
+                <option value="Amount">Amount</option>
+                <option value="ServicePackage">ServicePackage</option>
+            </select>
+            <label asp-for="DiscountType"></label>
+            <span asp-validation-for="DiscountType" class="red-text"></span>
+        </div>
+        <div class="input-field col s12 m6">
+            <input asp-for="DiscountValue" type="number" min="0" step="0.01" />
+            <label asp-for="DiscountValue"></label>
+            <span asp-validation-for="DiscountValue" class="red-text"></span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="input-field col s12 m6">
+            <input asp-for="StartDate" type="date" />
+            <label asp-for="StartDate" class="active"></label>
+            <span asp-validation-for="StartDate" class="red-text"></span>
+        </div>
+        <div class="input-field col s12 m6">
+            <input asp-for="EndDate" type="date" />
+            <label asp-for="EndDate" class="active"></label>
+            <span asp-validation-for="EndDate" class="red-text"></span>
+        </div>
+    </div>
+
+    <div class="input-field">
+        <textarea asp-for="Description" class="materialize-textarea"></textarea>
+        <label asp-for="Description"></label>
+        <span asp-validation-for="Description" class="red-text"></span>
+    </div>
+
+    <p>
+        <label>
+            <input asp-for="IsActive" type="checkbox" />
+            <span>Is Active</span>
+        </label>
+    </p>
+
+    <div class="center-align" style="margin-top: 25px;">
+        <button type="submit" class="btn waves-effect waves-light teal">
+            Save
+            <i class="material-icons right">save</i>
+        </button>
+        <button type="reset" class="btn waves-effect waves-light grey">
+            Reset
+        </button>
+        <a asp-area="Promotions"
+           asp-controller="Promotion"
+           asp-action="Index"
+           class="btn waves-effect waves-light grey darken-1">
+            Cancel
+        </a>
+    </div>
+</form>

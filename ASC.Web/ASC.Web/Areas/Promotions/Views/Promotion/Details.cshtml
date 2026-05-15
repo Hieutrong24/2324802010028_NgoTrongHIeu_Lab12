@@ -1,0 +1,44 @@
+@model PromotionViewModel
+
+@{
+    ViewData["Title"] = "Promotion Details";
+    Layout = "_SecureLayout";
+}
+
+<div class="section">
+    <h4 class="teal-text text-darken-2">@Model.Title</h4>
+
+    <div class="card z-depth-2">
+        <div class="card-content">
+            <div class="row">
+                <div class="col s12 m6">
+                    <strong>Promotion Code</strong>
+                    <p>@(string.IsNullOrWhiteSpace(Model.PromotionCode) ? "-" : Model.PromotionCode)</p>
+                </div>
+                <div class="col s12 m6">
+                    <strong>Discount</strong>
+                    <p>@Model.DiscountValue @Model.DiscountType</p>
+                </div>
+                <div class="col s12 m6">
+                    <strong>Start Date</strong>
+                    <p>@Model.StartDate.ToString("dd/MM/yyyy")</p>
+                </div>
+                <div class="col s12 m6">
+                    <strong>End Date</strong>
+                    <p>@Model.EndDate.ToString("dd/MM/yyyy")</p>
+                </div>
+                <div class="col s12">
+                    <strong>Description</strong>
+                    <p>@Model.Description</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-action">
+            <a asp-area="Promotions"
+               asp-controller="Promotion"
+               asp-action="Index">
+                Back to Promotions
+            </a>
+        </div>
+    </div>
+</div>
